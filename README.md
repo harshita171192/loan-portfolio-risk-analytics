@@ -100,7 +100,7 @@ erDiagram
 | Table | One row per | Approx. rows |
 | --- | --- | --- |
 | fact_loan | Loan issued 2014-2018, as at the end-2018 snapshot | ~2.03 million |
-| dim_date | Calendar day (2014-2018) | ~1,800 |
+| dim_date | Calendar day (2014-2019, so last payment dates also fit) | 2,191 |
 | dim_grade | Sub-grade (A1 to G5) | 35 |
 | dim_borrower_profile | Distinct combination of borrower attributes at application | thousands |
 | dim_purpose | Loan purpose | ~14 |
