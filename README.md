@@ -97,15 +97,15 @@ erDiagram
 ```
 
 ### Grain of each table
-| Table | One row per | Approx. rows |
+| Table | One row per | Rows (built) |
 | --- | --- | --- |
-| fact_loan | Loan issued 2014-2018, as at the end-2018 snapshot | ~2.03 million |
+| fact_loan | Loan issued 2014-2018, as at the end-2018 snapshot | 2,029,952 (built on Day 5) |
 | dim_date | Calendar day (2014-2019, so last payment dates also fit) | 2,191 |
 | dim_grade | Sub-grade (A1 to G5) | 35 |
-| dim_borrower_profile | Distinct combination of borrower attributes at application | thousands |
-| dim_purpose | Loan purpose | ~14 |
-| dim_geography | 3-digit zip prefix within a state | ~900 |
-| dim_loan_status | Source loan status value | ~9 |
+| dim_borrower_profile | Distinct combination of borrower attributes at application | 21,086 |
+| dim_purpose | Loan purpose | 14 |
+| dim_geography | 3-digit zip prefix within a state | 3,300 |
+| dim_loan_status | Source loan status value (2014-2018) | 7 |
 
 ### Design decisions
 - **Borrower profile, not borrower.** `member_id` is empty in the source, so a person cannot be identified. A borrower with two loans appears as two profiles, so unique customers cannot be counted. The dimension describes the borrower at application.
@@ -138,11 +138,22 @@ erDiagram
 | annual_inc > $1,000,000 | 583 | Kept; flagged income_valid = false |
 | dti < 0 | 2 | Kept; flagged dti_valid = false |
 | dti > 100 (includes 135 rows at 999) | 2,561 | Kept; flagged dti_valid = false. To check: share that are joint applications |
+| 3-digit zip prefixes recorded under more than one state (2014-2018) | 725 prefixes | Geography reported by state, not by zip |
 
 Rule used: flag, don't delete. Every loan stays in portfolio totals; invalid values are left out only of the analysis that uses them.
 
+## Staging check (Day 4)
+- `stg_loans` = 2,029,952 rows, matching the 2014-2018 count in raw data. Every status mapped to a group; 0 failed type conversions.
+- 2014-2018 status split: Paid 884,132, Current 878,311, Defaulted 233,261, Delinquent 34,248. 45% of loans are still open.
+- Default rate on closed loans: 20.9%. Counting open loans as non-defaulted would show about 11.5%, almost half, which is why open loans are excluded.
+- The two "Does not meet the credit policy" statuses do not occur in 2014-2018 loans.
+
 ## Key findings
-To fill in week 4.
+1. **Grade predicts default steeply** (closed loans, 2014-2018): A 6.1% · B 13.9% · C 23.3% · D 32.0% · E 40.4% · F 48.1% · G 52.5%. More than half of closed grade G loans defaulted, roughly 9x grade A. B and C together hold 58% of all loans.
+2. **The portfolio grew fast and loans got bigger.** Loans issued rose from 235,629 in 2014 to 495,242 in 2018 (+79% in 2015 alone). The average loan stayed near $15K until 2018, when it rose to $16,025. Most 2018 loans are still open, so their risk is not yet known.
+3. **60-month loans default twice as often** (closed loans): 33.9% vs 16.7% for 36-month loans. Only 45% of 60-month loans have closed (vs 59% of 36-month), so counting open loans would hide much of the gap.
+
+More findings to add as the business queries are run.
 
 ## Recommendations
 To fill in week 4.
