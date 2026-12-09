@@ -153,7 +153,34 @@ Rule used: flag, don't delete. Every loan stays in portfolio totals; invalid val
 2. **The portfolio grew fast and loans got bigger.** Loans issued rose from 235,629 in 2014 to 495,242 in 2018 (+79% in 2015 alone). The average loan stayed near $15K until 2018, when it rose to $16,025. Most 2018 loans are still open, so their risk is not yet known.
 3. **60-month loans default twice as often** (closed loans): 33.9% vs 16.7% for 36-month loans. Only 45% of 60-month loans have closed (vs 59% of 36-month), so counting open loans would hide much of the gap.
 
-More findings to add as the business queries are run.
+4. **Purpose: the riskiest segment is not the costliest.** Small business has the highest default rate (31.3%) but is only 1% of loans. Debt consolidation (22.1%) is 56.5% of loans and causes 62% of all defaults. Car loans are the safest sizeable purpose (15.9%). Purposes with fewer than 1,000 closed loans (renewable energy, wedding, educational) are not ranked.
+5. **Geography adds only a few points.** Southern states lead (Mississippi 26.1%, Arkansas 25.6%, Alabama 24.8%), about 5 points above average. New York (23.3%, 8.2% of loans) has 20,913 defaults, close to the other nine top-10 states combined (24,878). State rates span ~4 points vs ~46 points across grades.
+6. **The lender repriced risk from 2014 to 2018.** Grade A rates fell slightly (7.48% to 7.04%) while A volume nearly quadrupled; grades E-G rose about 5 points (G 25.87% to 30.81%) while F and G volume halved or more.
+7. **Simple averages understate yield.** The loan-weighted interest rate was 0.29-0.42 points above the simple average in 2014-2017, because larger loans carried higher rates. The gap nearly vanished in 2018 (0.01).
+8. **Default rate falls steadily with income**: 24.9% under $40K to 15.5% above $150K. Income matters more than state but far less than grade.
+
+9. **Credit quality worsened from the 2014 to the 2016 vintage, then improved.** Comparing cohorts at the same age, the 12-month cumulative default rate rose from 5.3% (2014) to 6.9% (2016), then fell to 6.3% (2017), after the repricing in finding 6. Most defaults come early: the 2014 cohort had reached 12.0% by 24 months of a final ~17.5%. A plain by-year rate made 2018 look ten times safer (1.8%) only because 89% of its loans are still open. Default timing is approximated by the last payment date.
+10. **Within each grade, small business stays the riskiest purpose** (rank 1 in grades A-D; 11.6% in grade A vs 6.1% for the grade). Credit card loans look safe overall (17.7%) but are above average inside grades C-E: they are concentrated in good grades (Simpson's paradox). In grades E-G, purpose barely matters.
+11. **Exposure follows population.** The top 10 states hold 58.4% of all money lent; California alone 13.9%. New York combines high exposure (8.1%) with an above-average default rate.
+12. **Monthly growth is noisy because of a quarterly pattern.** In 2014-2015 volume spiked in every quarter-start month (October 2014 +259% month on month), which points to how loans were recorded rather than demand. Annual growth is the reliable trend: 2018 vs 2017 +20.5%. 2018 grew year on year in every month.
+13. **Recovery after default is about 10% for every grade, so loss is decided at approval.** Net loss as a share of closed funded amount runs from 3.3% (grade A) to 40.8% (grade G). Total net loss is about $2.38B; grade C is the largest in dollars ($710M).
+14. **Stretched borrowers (DTI above 35) default at 30.9% vs 20.6%**, about 1.5x, but are only 4% of loans.
+15. **Employment length barely matters (19.4%-21.7%), but a missing value does.** Borrowers who left it blank default at 27.8%, so blanks were kept as "Unknown" rather than dropped.
+16. **First-payment defaults:** 2,092 defaulted borrowers never made a single payment, a segment worth a fraud or underwriting review.
+17. **No borrower is below a FICO of about 660** (lowest midpoint 662), so even grade G borrowers are not deep subprime by score; their risk shows in DTI, income and missing details.
+
+## Data-quality checks (fact_loan, Day 6)
+| Check | Result |
+| --- | --- |
+| DQ1 Nulls in key fields | 0 in every core field. `is_default` NULL for 912,559 open loans (by design); 2,194 loans have no payment date (2,092 first-payment defaults, 102 open) |
+| DQ2 Duplicate loan IDs | 0 (2,029,952 rows = 2,029,952 distinct IDs) |
+| DQ3 Reconcile to raw | raw_loans 2014-2018 = fact_loan: 2,029,952 loans and $30,843,238,275, difference 0 |
+| DQ4 Valid ranges | Rate 5.31%-30.99%, amount $1,000-$40,000, FICO 662-847; 0 out-of-range values. Flagged, not deleted: 4,274 DTI, 2,218 income |
+| DQ5 Orphan keys | 0 for every dimension |
+
+SQL files: `sql/day05_business_queries.sql` (Q1-Q7), `sql/day06_advanced_queries.sql` (Q8-Q15), `sql/day06_data_quality_checks.sql` (DQ1-DQ5).
+
+More findings to add as the analysis continues.
 
 ## Recommendations
 To fill in week 4.
