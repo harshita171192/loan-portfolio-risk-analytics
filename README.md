@@ -124,6 +124,7 @@ erDiagram
 | Current | Current | No, still open |
 
 - **Default rate** = Defaulted / (Paid + Defaulted), on closed loans only. Open loans are excluded so recent, still-running loans do not make the portfolio look safer (maturity bias).
+- **Limitation:** closed-only rates are biased upwards for young loans, because loans that close early are mostly defaults or prepayments while on-time payers stay open. Comparisons across terms or years therefore use same-age vintage measures (defaults within N months / all loans issued), as in Q8 and the Day 11 term test.
 - **Delinquency rate** = Delinquent / (Delinquent + Current), tracked separately as an early-warning metric.
 
 ## Data-quality findings (raw data, all years)
@@ -151,7 +152,7 @@ Rule used: flag, don't delete. Every loan stays in portfolio totals; invalid val
 ## Key findings
 1. **Grade predicts default steeply** (closed loans, 2014-2018): A 6.1% · B 13.9% · C 23.3% · D 32.0% · E 40.4% · F 48.1% · G 52.5%. More than half of closed grade G loans defaulted, roughly 9x grade A. B and C together hold 58% of all loans.
 2. **The portfolio grew fast and loans got bigger.** Loans issued rose from 235,629 in 2014 to 495,242 in 2018 (+79% in 2015 alone). The average loan stayed near $15K until 2018, when it rose to $16,025. Most 2018 loans are still open, so their risk is not yet known.
-3. **60-month loans default twice as often** (closed loans): 33.9% vs 16.7% for 36-month loans. Only 45% of 60-month loans have closed (vs 59% of 36-month), so counting open loans would hide much of the gap.
+3. **60-month loans default more, but less than closed-loan figures suggest.** On closed loans the rates are 33.9% vs 16.7% (2x), but closed-only rates are biased upwards for young loans (on-time payers are still open). Measured fairly - 2014-2015 loans, defaults within the first 36 months, divided by all loans issued - 60-month loans default at 22.5% vs 14.4%: 1.56x, Cramer's V 0.10. Their remaining 24 months of exposure is not yet observable in this data.
 
 4. **Purpose: the riskiest segment is not the costliest.** Small business has the highest default rate (31.3%) but is only 1% of loans. Debt consolidation (22.1%) is 56.5% of loans and causes 62% of all defaults. Car loans are the safest sizeable purpose (15.9%). Purposes with fewer than 1,000 closed loans (renewable energy, wedding, educational) are not ranked.
 5. **Geography adds only a few points.** Southern states lead (Mississippi 26.1%, Arkansas 25.6%, Alabama 24.8%), about 5 points above average. New York (23.3%, 8.2% of loans) has 20,913 defaults, close to the other nine top-10 states combined (24,878). State rates span ~4 points vs ~46 points across grades.
@@ -179,6 +180,10 @@ Rule used: flag, don't delete. Every loan stays in portfolio totals; invalid val
 | DQ5 Orphan keys | 0 for every dimension |
 
 SQL files: `sql/day05_business_queries.sql` (Q1-Q7), `sql/day06_advanced_queries.sql` (Q8-Q15), `sql/day06_data_quality_checks.sql` (DQ1-DQ5).
+
+18. **Hypothesis tests (Day 11):** with 1.1M closed loans every test is significant (p < 0.001), so effect sizes decide. Term: Cramer's V 0.18 on closed loans, 0.10 at equal age. Income: defaulters' median $60K vs $66K, rank-biserial r = -0.10 (a random defaulter earns less than a random non-defaulter about 55% of the time). Purpose: V = 0.06 across 11 purposes. These are unadjusted associations, not causes.
+
+19. **Interest rate is priced almost entirely through grade.** A regression on borrower facts alone (term, income, DTI, FICO) explains 34% of rate variation, with FICO the strongest driver (+100 points = 5.75 points lower). Adding grade lifts R-squared to 0.92 and shrinks the other drivers towards zero. The remaining 8% (residual std 1.4 points) comes from sub-grade steps and the price grid changing by year. 2,024,538 loans; invalid income/DTI and the 582 special-rate loans excluded.
 
 More findings to add as the analysis continues.
 
